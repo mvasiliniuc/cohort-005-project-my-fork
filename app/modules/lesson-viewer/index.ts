@@ -6,3 +6,5 @@ export type LessonPageData = NonNullable<
 >;
 export type LockedLessonData = Extract<LessonPageData, { view: "locked" }>;
 export type FullLessonData = Extract<LessonPageData, { view: "full" }>;
+
+export type { RenderedComment } from "./lib/rendered-comment";

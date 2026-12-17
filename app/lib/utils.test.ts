@@ -44,3 +44,10 @@ describe("daysSince", () => {
     expect(daysSince("2027-02-15T11:00:00Z")).toBe(3);
   });
 });
+
+describe("formatRelativeTime with an injected clock", () => {
+  it("measures from the time it is given", () => {
+    const now = new Date("2030-01-01T00:10:00Z").getTime();
+    expect(formatRelativeTime("2030-01-01T00:00:00Z", now)).toBe("10m ago");
+  });
+});

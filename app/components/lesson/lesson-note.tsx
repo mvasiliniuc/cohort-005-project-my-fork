@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
 import {
@@ -16,7 +16,7 @@ import { cn } from "~/lib/utils";
 export function LessonNote({ note }: { note: FullLessonData["note"] }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [draft, setDraft] = useState(note?.body ?? "");
-  const [now] = useState(Date.now);
+  const now = useMinuteClock();
   const status = noteDraftStatus({
     saved: note ?? null,
     draft,
@@ -77,3 +77,13 @@ const NOTE_TONE_CLASS: Record<NoteStatusTone, string> = {
   warning: "text-amber-600 dark:text-amber-500",
   error: "text-red-600",
 };
+
+/** The time now, read again each minute so "Saved 5m ago" keeps counting. */
+function useMinuteClock() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}

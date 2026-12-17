@@ -20,8 +20,8 @@ export function createLessonViewer(db: Db) {
       return loadLessonPage(db, decisions, lessonId);
     },
 
-    markComplete(userId: number, lessonId: number) {
-      return markLessonComplete(db, userId, lessonId);
+    markComplete(userId: number, lessonId: number, now: Date) {
+      return markLessonComplete(db, { userId, lessonId }, now);
     },
 
     /** A comment on this lesson; undefined for one on any other lesson. */

@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import * as schema from "~/db/schema";
 import { LessonProgressStatus } from "~/db/schema";
 import { saveNote } from "~/lib/notes.server";
 import { toggleBookmark } from "~/lib/bookmarks.server";
@@ -8,6 +10,8 @@ import {
   watch,
   type CourseFixture,
 } from "./fixtures";
+
+const NOW = new Date("2027-02-18T12:00:00Z");
 
 let course: CourseFixture;
 
@@ -102,7 +106,7 @@ describe("loadPage", () => {
   });
 
   it("does not undo a completed lesson when it is viewed again", async () => {
-    course.viewer.markComplete(course.base.user.id, course.lessons.two.id);
+    course.viewer.markComplete(course.base.user.id, course.lessons.two.id, NOW);
     const page = await loadFull(course.lessons.two.id);
     expect(page.lessonStatus).toBe(LessonProgressStatus.Completed);
   });
@@ -165,14 +169,24 @@ describe("loadPage", () => {
 describe("markComplete", () => {
   it("completes a lesson the Student has not opened, and one in progress", async () => {
     const userId = course.base.user.id;
-    course.viewer.markComplete(userId, course.lessons.three.id);
+    course.viewer.markComplete(userId, course.lessons.three.id, NOW);
     await loadFull(course.lessons.two.id);
-    course.viewer.markComplete(userId, course.lessons.two.id);
+    course.viewer.markComplete(userId, course.lessons.two.id, NOW);
 
     const page = await loadFull(course.lessons.one.id);
     expect(page.lessonProgressMap).toMatchObject({
       [course.lessons.two.id]: LessonProgressStatus.Completed,
       [course.lessons.three.id]: LessonProgressStatus.Completed,
     });
+  });
+
+  it("stamps completion with the time it is given", () => {
+    course.viewer.markComplete(course.base.user.id, course.lessons.two.id, NOW);
+    const row = course.db
+      .select()
+      .from(schema.lessonProgress)
+      .where(eq(schema.lessonProgress.lessonId, course.lessons.two.id))
+      .get();
+    expect(row?.completedAt).toBe(NOW.toISOString());
   });
 });

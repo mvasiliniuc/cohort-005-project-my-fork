@@ -2,6 +2,9 @@ import { formatRelativeTime } from "~/lib/utils";
 
 export type NoteStatusTone = "muted" | "warning" | "error";
 
+/** The note as last saved. */
+export type SavedNote = { body: string; updatedAt: string };
+
 export type NoteDraftStatus = {
   message: string;
   tone: NoteStatusTone;
@@ -21,7 +24,7 @@ export function describeNoteDraft({
   maxLength,
   now,
 }: {
-  saved: { body: string; updatedAt: string } | null;
+  saved: SavedNote | null;
   draft: string;
   isSaving: boolean;
   error: string | undefined;
@@ -62,7 +65,7 @@ function statusLine({
   isDirty,
   now,
 }: {
-  saved: { body: string; updatedAt: string } | null;
+  saved: SavedNote | null;
   isSaving: boolean;
   error: string | undefined;
   overBy: number;
@@ -70,7 +73,6 @@ function statusLine({
   now: number;
 }): { message: string; tone: NoteStatusTone } {
   if (isSaving) return { message: "Saving…", tone: "muted" };
-  if (error) return { message: error, tone: "error" };
   if (overBy > 0) {
     const unit = overBy === 1 ? "character" : "characters";
     return {
@@ -78,6 +80,7 @@ function statusLine({
       tone: "error",
     };
   }
+  if (error) return { message: error, tone: "error" };
   if (isDirty) return { message: "Unsaved changes", tone: "warning" };
   if (saved) {
     return {

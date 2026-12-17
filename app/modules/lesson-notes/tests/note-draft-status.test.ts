@@ -81,6 +81,14 @@ describe("noteDraftStatus", () => {
     });
   });
 
+  it("says a draft is over the limit even after a save failed", () => {
+    expect(status({ draft: "a".repeat(101), error: "Nope." })).toMatchObject({
+      message: "1 character over the limit",
+      tone: "error",
+      canSave: false,
+    });
+  });
+
   it("counts characters with thousands separators", () => {
     expect(status({ draft: "a".repeat(1500), maxLength: 2000 }).count).toBe(
       "1,500 / 2,000"

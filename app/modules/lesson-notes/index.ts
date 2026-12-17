@@ -1,6 +1,10 @@
-import { describeNoteDraft } from "./lib/note-draft";
+import { describeNoteDraft, type SavedNote } from "./lib/note-draft";
 
-export type { NoteDraftStatus, NoteStatusTone } from "./lib/note-draft";
+export type {
+  NoteDraftStatus,
+  NoteStatusTone,
+  SavedNote,
+} from "./lib/note-draft";
 
 /**
  * What the note editor on a lesson page shows under the textarea: a status
@@ -8,7 +12,7 @@ export type { NoteDraftStatus, NoteStatusTone } from "./lib/note-draft";
  */
 export function noteDraftStatus(input: {
   /** The note as last saved, or null when the Student has none yet. */
-  saved: { body: string; updatedAt: string } | null;
+  saved: SavedNote | null;
   draft: string;
   isSaving: boolean;
   /** The error the last save returned, if it failed. */

@@ -12,6 +12,7 @@ import type { Db } from "./db";
 export const FEATURED_COURSE_COUNT = 3;
 
 const isPublished = eq(courses.status, CourseStatus.Published);
+const lessonCount = sql<number>`count(${lessons.id})`;
 
 function newestPublishedCourses(db: Db) {
   return db
@@ -37,7 +38,7 @@ function lessonCountsByCourse(db: Db, courseIds: number[]) {
   const rows = db
     .select({
       courseId: modules.courseId,
-      count: sql<number>`count(${lessons.id})`,
+      count: lessonCount,
     })
     .from(lessons)
     .innerJoin(modules, eq(lessons.moduleId, modules.id))
@@ -58,7 +59,7 @@ function catalogueStats(db: Db) {
     .where(isPublished)
     .all()[0];
   const lessonTotal = db
-    .select({ lessons: sql<number>`count(${lessons.id})` })
+    .select({ lessons: lessonCount })
     .from(lessons)
     .innerJoin(modules, eq(lessons.moduleId, modules.id))
     .innerJoin(courses, and(eq(modules.courseId, courses.id), isPublished))

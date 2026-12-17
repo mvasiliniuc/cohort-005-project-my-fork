@@ -87,7 +87,6 @@ export async function loadLessonPage(
     // Progress is recorded only for people who can take the course, so a
     // Student under a Country Lock gets none.
     if (take.allowed) {
-      // Mark lesson as in-progress when viewed
       markLessonInProgress(db, currentUserId, lessonId);
       const progress = getLessonProgress(db, currentUserId, lessonId);
       lessonStatus = progress?.status ?? null;
@@ -128,7 +127,6 @@ export async function loadLessonPage(
     : false;
   const note = currentUserId ? getNote(db, currentUserId, lessonId) : undefined;
 
-  // Render lesson content from Markdown to HTML server-side
   const contentHtml = lesson.content
     ? await renderMarkdown(lesson.content)
     : null;
